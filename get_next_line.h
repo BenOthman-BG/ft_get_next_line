@@ -1,18 +1,28 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   get_next_line.h                                    :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: obenyahy <obenyahy@student.1337.ma>        +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/11/29 18:02:01 by obenyahy          #+#    #+#             */
+/*   Updated: 2026/11/29 18:29:27 by obenyahy         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
 #ifndef GET_NEXT_LINE_H
 # define GET_NEXT_LINE_H
 
-# include <stdlib.h>
-# include <unistd.h>
+#include <unistd.h>
+#include <stdlib.h>
 
-# ifndef BUFFER_SIZE
-#  define BUFFER_SIZE 42
-# endif
+#ifndef BUFFER_SIZE
+# define BUFFER_SIZE 64
+#endif
 
-char	*get_next_line(int fd);
-size_t	ft_strlen(const char *s);
-void	*ft_memcpy(void *dest, const void *src, size_t n);
-ssize_t	ft_find_line(const char *s, size_t len);
-int		ft_realloc(char **acc, size_t *acc_len, size_t data_len, size_t need);
-void	*ft_cleanup(char **ptr1, char **ptr2);
+char *get_next_line(int fd);
+int	ft_strlen(char *s);
+void	ft_memcpy(char *src, char *dest, int len);
+char *ft_realloc(char *acc, int *acc_len, int data_len, int need);
 
 #endif

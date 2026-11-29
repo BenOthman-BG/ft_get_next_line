@@ -5,15 +5,16 @@
 /*                                                    +:+ +:+         +:+     */
 /*   By: obenyahy <obenyahy@student.1337.ma>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/11/25 18:25:13 by obenyahy          #+#    #+#             */
-/*   Updated: 2026/11/27 09:38:14 by obenyahy         ###   ########.fr       */
+/*   Created: 2026/11/29 12:06:04 by obenyahy          #+#    #+#             */
+/*   Updated: 2026/11/29 18:08:17 by obenyahy         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
+
 #include "get_next_line.h"
 
-size_t	ft_strlen(const char *s)
+int	ft_strlen(char *s)
 {
-	size_t	len;
+	int	len;
 
 	len = 0;
 	while (s[len])
@@ -21,67 +22,41 @@ size_t	ft_strlen(const char *s)
 	return (len);
 }
 
-void	*ft_memcpy(void *dest, const void *src, size_t n)
+int	ft_find_line(char *s)
 {
-	const unsigned char	*p_src;
-	unsigned char		*p_dest;
-
-	p_src = (const unsigned char *)src;
-	p_dest = (unsigned char *)dest;
-	while (n > 0)
-	{
-		*p_dest = *p_src;
-		p_dest++;
-		p_src++;
-		n--;
-	}
-	return (dest);
-}
-
-ssize_t	ft_find_line(const char *s, size_t len)
-{
-	size_t	i;
+	int	i;
 
 	i = 0;
-	while (i < len)
+	while (s[i])
 	{
 		if (s[i] == '\n')
-			return ((ssize_t)i);
+			return (i);
 		i++;
 	}
-	return (-1);
+	return (0);
 }
 
-int	ft_realloc(char **acc, size_t *acc_len, size_t data_len, size_t need)
+void	ft_memcpy(char *src, char *dest, size_t len)
 {
-	char	*new_space;
+	int	i;
+
+	while (i < len)
+	{
+		dest[i] = src[i];
+		i++;
+	}
+	dest[i] = '\0';
+}
+
+char *ft_realloc(char *acc, int *acc_len, int data_len, int need)
+{
+	char *new_acc;
 
 	while (*acc_len < need)
-		*acc_len *= 2;
-	new_space = malloc(*acc_len);
-	if (new_space == NULL)
-	{
-		ft_cleanup(acc, NULL);
-		return (0);
-	}
-	if (data_len > 0)
-		ft_memcpy(new_space, *acc, data_len);
-	free(*acc);
-	*acc = new_space;
-	return (1);
-}
-
-void	*ft_cleanup(char **ptr1, char **ptr2)
-{
-	if (ptr1 && *ptr1)
-	{
-		free(*ptr1);
-		*ptr1 = NULL;
-	}
-	if (ptr2 && *ptr2)
-	{
-		free(*ptr2);
-		*ptr2 = NULL;
-	}
-	return (NULL);
+		*acc_len = *acc_len * 2;
+	new_acc = malloc(*acc_len * sizeof(char));
+	if (new_acc == NULL)
+		return (free(acc), NULL);
+	ft_memcpy(*acc, new_acc, data_len);
+	return (free(acc), new_acc);
 }
