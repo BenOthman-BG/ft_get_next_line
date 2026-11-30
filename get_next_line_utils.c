@@ -6,7 +6,7 @@
 /*   By: obenyahy <obenyahy@student.1337.ma>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/29 12:06:04 by obenyahy          #+#    #+#             */
-/*   Updated: 2026/11/29 18:08:17 by obenyahy         ###   ########.fr       */
+/*   Updated: 2026/11/30 15:00:49 by obenyahy         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -22,30 +22,30 @@ int	ft_strlen(char *s)
 	return (len);
 }
 
-int	ft_find_line(char *s)
+int	ft_find_line(char *s, int len)
 {
 	int	i;
 
 	i = 0;
-	while (s[i])
+	while (i < len)
 	{
 		if (s[i] == '\n')
 			return (i);
 		i++;
 	}
-	return (0);
+	return (-1);
 }
 
-void	ft_memcpy(char *src, char *dest, size_t len)
+void	ft_memcpy(char *src, char *dest, int len)
 {
 	int	i;
-
+	
+	i = 0;
 	while (i < len)
 	{
 		dest[i] = src[i];
 		i++;
 	}
-	dest[i] = '\0';
 }
 
 char *ft_realloc(char *acc, int *acc_len, int data_len, int need)
@@ -57,6 +57,6 @@ char *ft_realloc(char *acc, int *acc_len, int data_len, int need)
 	new_acc = malloc(*acc_len * sizeof(char));
 	if (new_acc == NULL)
 		return (free(acc), NULL);
-	ft_memcpy(*acc, new_acc, data_len);
+	ft_memcpy(acc, new_acc, data_len);
 	return (free(acc), new_acc);
 }
