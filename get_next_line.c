@@ -6,16 +6,15 @@
 /*   By: obenyahy <obenyahy@student.1337.ma>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/29 11:48:56 by obenyahy          #+#    #+#             */
-/*   Updated: 2026/11/30 15:17:12 by obenyahy         ###   ########.fr       */
+/*   Updated: 2026/12/02 14:42:29 by obenyahy         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "get_next_line.h"
-#include <stdio.h>
 
-char	*init_acc(char **left_over_p, int *acc_len, int *data_len)
+static char	*init_acc(char **left_over_p, size_t *acc_len, size_t *data_len)
 {
-	char *acc;
+	char	*acc;
 
 	if (*left_over_p != NULL)
 	{
@@ -25,7 +24,7 @@ char	*init_acc(char **left_over_p, int *acc_len, int *data_len)
 		*left_over_p = NULL;
 		return (acc);
 	}
-	*acc_len = BUFFER_SIZE + 1;
+	*acc_len = 64;
 	*data_len = 0;
 	acc = malloc(*acc_len * sizeof(char));
 	if (acc == NULL)
@@ -34,10 +33,17 @@ char	*init_acc(char **left_over_p, int *acc_len, int *data_len)
 	return (acc);
 }
 
-char *ft_read_loop(int fd, char *acc, int *acc_len, int *data_len)
+static void	ft_update(char *buffer, char *acc, size_t *data_len, ssize_t r)
 {
-	char *buffer;
-	int	r;
+	ft_memcpy(buffer, acc + *data_len, r);
+	*data_len = *data_len + r;
+	acc[*data_len] = '\0';
+}
+
+static char	*ft_read_loop(int fd, char *acc, size_t *acc_len, size_t *data_len)
+{
+	char	*buffer;
+	ssize_t	r;
 
 	buffer = malloc(BUFFER_SIZE * sizeof(char));
 	if (buffer == NULL)
@@ -51,48 +57,46 @@ char *ft_read_loop(int fd, char *acc, int *acc_len, int *data_len)
 			if (acc == NULL)
 				return (free(buffer), NULL);
 		}
-		ft_memcpy(buffer, acc + *data_len, r);
-		*data_len = *data_len + r;
-		acc[*data_len] = '\0';
+		ft_update(buffer, acc, data_len, r);
 		if (ft_find_line(buffer, r) >= 0)
 			return (free(buffer), acc);
-		r = read (fd, buffer, BUFFER_SIZE);
+		r = read(fd, buffer, BUFFER_SIZE);
 	}
 	if (r < 0)
 		return (free(acc), free(buffer), NULL);
 	return (free(buffer), acc);
 }
 
-char	*ft_extract_and_save(char *acc, char **left_over_p, int data_len)
+static char	*ft_extract_and_save(char *acc, char **left_over_p, size_t data_len)
 {
-	int	index;
+	ssize_t	index;
 	char	*line;
 
 	index = ft_find_line(acc, data_len);
 	if (index == -1)
 		return (acc);
-	line = malloc((index + 2) *sizeof(char));
+	line = malloc((index + 2) * sizeof(char));
 	if (line == NULL)
 		return (free(acc), NULL);
 	ft_memcpy(acc, line, index + 1);
 	line[index + 1] = '\0';
-	if ((index + 1) < data_len)
+	if ((size_t)(index + 1) < data_len)
 	{
 		*left_over_p = malloc((data_len - index) * sizeof(char));
 		if (*left_over_p == NULL)
 			return (free(acc), free(line), NULL);
 		ft_memcpy(acc + index + 1, *left_over_p, data_len - index - 1);
-		(*left_over_p)[data_len - index -1] = '\0';
+		(*left_over_p)[data_len - index - 1] = '\0';
 	}
 	return (free(acc), line);
 }
 
 char	*get_next_line(int fd)
 {
-	static char *left_over;
-	char *acc;
-	int	acc_len;
-	int	data_len;
+	static char	*left_over;
+	char		*acc;
+	size_t		acc_len;
+	size_t		data_len;
 
 	if (fd < 0 || BUFFER_SIZE <= 0)
 		return (NULL);

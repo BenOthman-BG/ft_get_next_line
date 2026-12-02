@@ -6,15 +6,15 @@
 /*   By: obenyahy <obenyahy@student.1337.ma>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/29 12:06:04 by obenyahy          #+#    #+#             */
-/*   Updated: 2026/11/30 15:00:49 by obenyahy         ###   ########.fr       */
+/*   Updated: 2026/12/01 10:41:09 by obenyahy         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "get_next_line.h"
 
-int	ft_strlen(char *s)
+size_t	ft_strlen(char *s)
 {
-	int	len;
+	size_t	len;
 
 	len = 0;
 	while (s[len])
@@ -22,9 +22,9 @@ int	ft_strlen(char *s)
 	return (len);
 }
 
-int	ft_find_line(char *s, int len)
+ssize_t	ft_find_line(char *s, size_t len)
 {
-	int	i;
+	size_t	i;
 
 	i = 0;
 	while (i < len)
@@ -36,10 +36,10 @@ int	ft_find_line(char *s, int len)
 	return (-1);
 }
 
-void	ft_memcpy(char *src, char *dest, int len)
+void	ft_memcpy(char *src, char *dest, size_t len)
 {
-	int	i;
-	
+	size_t	i;
+
 	i = 0;
 	while (i < len)
 	{
@@ -48,15 +48,16 @@ void	ft_memcpy(char *src, char *dest, int len)
 	}
 }
 
-char *ft_realloc(char *acc, int *acc_len, int data_len, int need)
+char	*ft_realloc(char *acc, size_t *acc_len, size_t data_len, size_t need)
 {
-	char *new_acc;
+	char	*new_acc;
 
 	while (*acc_len < need)
 		*acc_len = *acc_len * 2;
 	new_acc = malloc(*acc_len * sizeof(char));
 	if (new_acc == NULL)
 		return (free(acc), NULL);
-	ft_memcpy(acc, new_acc, data_len);
+	if (data_len > 0)
+		ft_memcpy(acc, new_acc, data_len);
 	return (free(acc), new_acc);
 }
